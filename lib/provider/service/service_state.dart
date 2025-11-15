@@ -1,5 +1,6 @@
 // lib/presentation/bloc/service/service_state.dart
-part of 'service_cubit.dart';
+import '../../models/service_model.dart';
+import 'package:equatable/equatable.dart';
 
 class ServiceState extends Equatable {
   final ServiceType selectedService;

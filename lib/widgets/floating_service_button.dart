@@ -1,9 +1,9 @@
 // lib/presentation/widgets/floating_service_button.dart
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
-import '../cubit/service/service_cubit.dart';
 import '../models/service_model.dart';
+import '../provider/service/service_provider.dart';
 import '../utils/glassmorphism.dart';
 
 class FloatingServiceButton extends StatefulWidget {
@@ -41,85 +41,83 @@ class _FloatingServiceButtonState extends State<FloatingServiceButton>
   void _toggleExpanded() {
     setState(() {
       _isExpanded = !_isExpanded;
-      if (_isExpanded) {
-        _animationController.forward();
-      } else {
-        _animationController.reverse();
-      }
+      _isExpanded
+          ? _animationController.forward()
+          : _animationController.reverse();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ServiceCubit, ServiceState>(
-      builder: (context, serviceState) {
-        return Stack(
-          alignment: Alignment.bottomRight,
-          children: [
-            // Service options
-            if (_isExpanded) ...[
-              _buildServiceOption(
-                title: 'Service C',
-                icon: Icons.local_shipping,
-                color: Colors.purple,
-                top: 180,
-                onTap: () {
-                  context.read<ServiceCubit>().selectService(ServiceType.serviceC);
-                  _toggleExpanded();
-                },
-                isSelected: serviceState.selectedService == ServiceType.serviceC,
-              ),
-              _buildServiceOption(
-                title: 'Service B',
-                icon: Icons.delivery_dining,
-                color: Colors.green,
-                top: 120,
-                onTap: () {
-                  context.read<ServiceCubit>().selectService(ServiceType.serviceB);
-                  _toggleExpanded();
-                },
-                isSelected: serviceState.selectedService == ServiceType.serviceB,
-              ),
-              _buildServiceOption(
-                title: 'Service A',
-                icon: Icons.directions_car,
-                color: Colors.blue,
-                top: 60,
-                onTap: () {
-                  context.read<ServiceCubit>().selectService(ServiceType.serviceA);
-                  _toggleExpanded();
-                },
-                isSelected: serviceState.selectedService == ServiceType.serviceA,
-              ),
-            ],
-            // Main floating button
-            Positioned(
-              bottom: 80,
-              right: 16,
-              child: GestureDetector(
-                onTap: _toggleExpanded,
-                child: AnimatedBuilder(
-                  animation: _animation,
-                  builder: (context, child) {
-                    return Transform.rotate(
-                      angle: _animation.value * 0.75,
-                      child: GlassMorphism(
-                        borderRadius: 30,
-                        padding: const EdgeInsets.all(16),
-                        child: Icon(
-                          _isExpanded ? Icons.close : Icons.menu,
-                          color: Colors.blue,
-                          size: 24,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+    // ✅ Provider Access (Correct)
+    final service = context.watch<ServiceProvider>();
+
+    return Stack(
+      alignment: Alignment.bottomRight,
+      children: [
+        // Service options
+        if (_isExpanded) ...[
+          _buildServiceOption(
+            title: 'Service C',
+            icon: Icons.local_shipping,
+            color: Colors.purple,
+            top: 180,
+            onTap: () {
+              service.selectService(ServiceType.serviceC);
+              _toggleExpanded();
+            },
+            isSelected: service.selectedService == ServiceType.serviceC,
+          ),
+          _buildServiceOption(
+            title: 'Service B',
+            icon: Icons.delivery_dining,
+            color: Colors.green,
+            top: 120,
+            onTap: () {
+              service.selectService(ServiceType.serviceB);
+              _toggleExpanded();
+            },
+            isSelected: service.selectedService == ServiceType.serviceB,
+          ),
+          _buildServiceOption(
+            title: 'Service A',
+            icon: Icons.directions_car,
+            color: Colors.blue,
+            top: 60,
+            onTap: () {
+              service.selectService(ServiceType.serviceA);
+              _toggleExpanded();
+            },
+            isSelected: service.selectedService == ServiceType.serviceA,
+          ),
+        ],
+
+        // Main floating button
+        Positioned(
+          bottom: 80,
+          right: 16,
+          child: GestureDetector(
+            onTap: _toggleExpanded,
+            child: AnimatedBuilder(
+              animation: _animation,
+              builder: (context, child) {
+                return Transform.rotate(
+                  angle: _animation.value * 0.75,
+                  child: GlassMorphism(
+                    borderRadius: 30,
+                    padding: const EdgeInsets.all(16),
+                    child: Icon(
+                      _isExpanded ? Icons.close : Icons.menu,
+                      color: Colors.blue,
+                      size: 24,
+                    ),
+                  ),
+                );
+              },
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 
@@ -143,7 +141,8 @@ class _FloatingServiceButtonState extends State<FloatingServiceButton>
               opacity: _animation.value,
               child: GlassMorphism(
                 borderRadius: 20,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: InkWell(
                   onTap: onTap,
                   borderRadius: BorderRadius.circular(20),
@@ -160,7 +159,8 @@ class _FloatingServiceButtonState extends State<FloatingServiceButton>
                         title,
                         style: TextStyle(
                           color: isSelected ? color : Colors.grey,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                     ],

@@ -1,7 +1,7 @@
-// lib/presentation/bloc/map/map_state.dart
-part of 'map_cubit.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../models/address_model.dart';
 
-class MapState extends Equatable {
+class MapState {
   final bool isLoading;
   final bool isCheckingPermission;
   final bool isLocationServiceEnabled;
@@ -13,7 +13,7 @@ class MapState extends Equatable {
   final List<LatLng> polylineCoordinates;
   final LatLngBounds? mapBounds;
   final String? errorMessage;
-  final bool shouldMoveToCurrentLocation; // Add this new property
+  final bool shouldMoveToCurrentLocation;
 
   const MapState({
     this.isLoading = false,
@@ -27,8 +27,7 @@ class MapState extends Equatable {
     this.polylineCoordinates = const [],
     this.mapBounds,
     this.errorMessage,
-    this.shouldMoveToCurrentLocation = false, // Add this with a default value
-
+    this.shouldMoveToCurrentLocation = false,
   });
 
   MapState copyWith({
@@ -48,32 +47,20 @@ class MapState extends Equatable {
     return MapState(
       isLoading: isLoading ?? this.isLoading,
       isCheckingPermission: isCheckingPermission ?? this.isCheckingPermission,
-      isLocationServiceEnabled: isLocationServiceEnabled ?? this.isLocationServiceEnabled,
-      isLocationPermissionGranted: isLocationPermissionGranted ?? this.isLocationPermissionGranted,
+      isLocationServiceEnabled:
+      isLocationServiceEnabled ?? this.isLocationServiceEnabled,
+      isLocationPermissionGranted:
+      isLocationPermissionGranted ?? this.isLocationPermissionGranted,
       currentLocation: currentLocation ?? this.currentLocation,
       mapPosition: mapPosition ?? this.mapPosition,
       pickupLocation: pickupLocation ?? this.pickupLocation,
       destinationLocation: destinationLocation ?? this.destinationLocation,
-      polylineCoordinates: polylineCoordinates ?? this.polylineCoordinates,
+      polylineCoordinates:
+      polylineCoordinates ?? this.polylineCoordinates,
       mapBounds: mapBounds ?? this.mapBounds,
       errorMessage: errorMessage,
-      shouldMoveToCurrentLocation: shouldMoveToCurrentLocation ?? this.shouldMoveToCurrentLocation,
+      shouldMoveToCurrentLocation:
+      shouldMoveToCurrentLocation ?? this.shouldMoveToCurrentLocation,
     );
   }
-
-  @override
-  List<Object?> get props => [
-    isLoading,
-    isCheckingPermission,
-    isLocationServiceEnabled,
-    isLocationPermissionGranted,
-    currentLocation,
-    mapPosition,
-    pickupLocation,
-    destinationLocation,
-    polylineCoordinates,
-    mapBounds,
-    errorMessage,
-    shouldMoveToCurrentLocation, // Add this to props
-  ];
 }
